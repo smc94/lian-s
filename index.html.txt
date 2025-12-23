@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ma Boutique Stylée</title>
+    <script src="https://cdn.lucide.dev/lucide.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --accent: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        /* --- Navigation --- */
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        #cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem;
+            background: linear-gradient(135deg, #6366f1 0%, #2563eb 100%);
+            color: white;
+        }
+
+        /* --- Grille de Produits --- */
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .product-card:hover { transform: translateY(-5px); }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-info { padding: 1.5rem; }
+        .product-price { color: var(--primary); font-weight: bold; font-size: 1.2rem; }
+
+        .btn-add {
+            width: 100%;
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-add:hover { background: var(--primary); }
+
+        /* --- Panier latéral --- */
+        #cart-sidebar {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            padding: 2rem;
+            z-index: 200;
+        }
+
+        #cart-sidebar.open { right: 0; }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">MYSHOP.</div>
+    <div class="cart-icon" onclick="toggleCart()">
+        <i data-lucide="shopping-cart"></i>
+        <span id="cart-count">0</span>
+    </div>
+</nav>
+
+<div class="hero">
+    <h1>Nouvelle Collection 2025</h1>
+    <p>Le style, la qualité, la simplicité.</p>
+</div>
+
+<div class="container" id="product-grid">
+    </div>
+
+<div id="cart-sidebar">
+    <h2>Mon Panier</h2>
+    <div id="cart-items"></div>
+    <hr>
+    <p><strong>Total: <span id="cart-total">0</span>€</strong></p>
+    <button class="btn-add" onclick="alert('Redirection vers paiement...')">Passer la commande</button>
+    <button class="btn-add" style="background:#ccc" onclick="toggleCart()">Fermer</button>
+</div>
+
+<script>
+    const products = [
+        { id: 1, name: "Montre Minimaliste", price: 89, img: "⌚" },
+        { id: 2, name: "Casque Audio Pro", price: 199, img: "🎧" },
+        { id: 3, name: "Sac à dos Urbain", price: 55, img: "🎒" },
+        { id: 4, name: "Appareil Photo Retro", price: 450, img: "📷" },
+    ];
+
+    let cart = [];
+
+    function displayProducts() {
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = products.map(p => `
+            <div class="product-card">
+                <div class="product-img" style="font-size: 4rem;">${p.img}</div>
+                <div class="product-info">
+                    <h3>${p.name}</h3>
+                    <p class="product-price">${p.price}€</p>
+                    <button class="btn-add" onclick="addToCart(${p.id})">Ajouter au panier</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function addToCart(id) {
+        const product = products.find(p => p.id === id);
+        cart.push(product);
+        updateCart();
+    }
+
+    function updateCart() {
+        const cartItems = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartTotal = document.getElementById('cart-total');
+
+        cartCount.innerText = cart.length;
+        cartItems.innerHTML = cart.map(item => `
+            <div class="cart-item">
+                <span>${item.name}</span>
+                <span>${item.price}€</span>
+            </div>
+        `).join('');
+
+        const total = cart.reduce((sum, item) => sum + item.price, 0);
+        cartTotal.innerText = total;
+    }
+
+    function toggleCart() {
+        document.getElementById('cart-sidebar').classList.toggle('open');
+    }
+
+    // Initialisation des icônes et produits
+    displayProducts();
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
